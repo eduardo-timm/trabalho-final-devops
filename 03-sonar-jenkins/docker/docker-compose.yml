@@ -1,0 +1,28 @@
+# SonarQube + Jenkins na mesma rede Docker
+services:
+  sonarqube:
+    image: sonarqube:community
+    container_name: sonarqube
+    ports:
+      - "9000:9000"
+    volumes:
+      - sonar_data:/opt/sonarqube/data
+      - sonar_extensions:/opt/sonarqube/extensions
+      - sonar_logs:/opt/sonarqube/logs
+
+  jenkins:
+    build: ./jenkins
+    container_name: jenkins
+    ports:
+      - "8080:8080"
+    env_file: .env        # senha do admin e token do Sonar (fora do Git)
+    volumes:
+      - jenkins_home:/var/jenkins_home
+    depends_on:
+      - sonarqube
+
+volumes:
+  sonar_data:
+  sonar_extensions:
+  sonar_logs:
+  jenkins_home:

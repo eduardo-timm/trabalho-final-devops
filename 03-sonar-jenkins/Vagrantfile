@@ -1,0 +1,32 @@
+# Vagrantfile - SonarQube e Jenkins (Eduardo Timm Mendes)
+# Uma VM com Docker rodando os dois servicos
+Vagrant.configure("2") do |config|
+  config.vm.box = "generic/rocky9"
+  config.vm.hostname = "devops-ci"
+  config.vm.network "private_network", ip: "192.168.56.60"
+
+  # paineis web acessiveis no navegador do Windows
+  config.vm.network "forwarded_port", guest: 9000, host: 9000   # SonarQube
+  config.vm.network "forwarded_port", guest: 8080, host: 8080   # Jenkins
+
+  config.vm.provider "virtualbox" do |vb|
+    vb.name   = "edu-devops-ci"
+    vb.memory = 6144
+    vb.cpus   = 2
+  end
+
+  # copia os arquivos do Docker Compose para dentro da VM
+  config.vm.provision "file", source: "docker", destination: "/home/vagrant/ci"
+
+  # instala o Docker e ajusta o kernel para o SonarQube
+  config.vm.provision "shell", inline: <<-SHELL
+    dnf -y install dnf-plugins-core
+    dnf config-manager --add-repo https://download.docker.com/linux/rhel/docker-ce.repo
+    dnf -y install docker-ce docker-ce-cli containerd.io docker-compose-plugin
+    systemctl enable --now docker
+    usermod -aG docker vagrant
+    # o Elasticsearch do SonarQube precisa desse valor
+    echo "vm.max_map_count=524288" > /etc/sysctl.d/99-sonarqube.conf
+    sysctl --system
+  SHELL
+end
