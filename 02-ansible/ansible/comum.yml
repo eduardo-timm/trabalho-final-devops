@@ -1,0 +1,19 @@
+---
+# Configuracao basica que vale para todas as maquinas
+- name: Configuracao comum dos servidores
+  hosts: all
+  become: yes
+  tasks:
+    - name: Instalar pacotes basicos
+      dnf:
+        name:
+          - vim-enhanced
+          - curl
+          - git
+        state: present
+
+    - name: Criar usuario de deploy
+      user:
+        name: deploy
+        comment: Usuario criado pelo Ansible
+        shell: /bin/bash

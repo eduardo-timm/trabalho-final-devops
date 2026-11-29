@@ -1,0 +1,28 @@
+---
+# Servidor web com Nginx
+- name: Configurar servidor web
+  hosts: web
+  become: yes
+  tasks:
+    - name: Instalar o Nginx
+      dnf:
+        name: nginx
+        state: present
+
+    - name: Criar pagina inicial
+      copy:
+        content: "<h1>web01 configurado com Ansible pelo Eduardo</h1>\n"
+        dest: /usr/share/nginx/html/index.html
+
+    - name: Iniciar e habilitar o Nginx
+      service:
+        name: nginx
+        state: started
+        enabled: yes
+
+    - name: Liberar HTTP no firewall
+      ansible.posix.firewalld:
+        service: http
+        permanent: yes
+        immediate: yes
+        state: enabled

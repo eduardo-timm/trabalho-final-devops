@@ -1,0 +1,24 @@
+---
+# Servidor de banco de dados com MariaDB
+- name: Configurar servidor de banco de dados
+  hosts: db
+  become: yes
+  tasks:
+    - name: Instalar MariaDB e biblioteca Python
+      dnf:
+        name:
+          - mariadb-server
+          - python3-PyMySQL
+        state: present
+
+    - name: Iniciar e habilitar o MariaDB
+      service:
+        name: mariadb
+        state: started
+        enabled: yes
+
+    - name: Criar o banco da aplicacao
+      community.mysql.mysql_db:
+        name: trabalho_devops
+        state: present
+        login_unix_socket: /var/lib/mysql/mysql.sock

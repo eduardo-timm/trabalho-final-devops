@@ -1,0 +1,28 @@
+# Vagrantfile - Atividade com Ansible (Eduardo Timm Mendes)
+# 1 control node + 2 managed hosts
+Vagrant.configure("2") do |config|
+  config.vm.box = "generic/rocky9"
+
+  maquinas = {
+    "control" => "192.168.56.51",   # control node (onde o Ansible roda)
+    "web01"   => "192.168.56.52",   # managed host - servidor web
+    "db01"    => "192.168.56.53"    # managed host - banco de dados
+  }
+
+  maquinas.each do |nome, ip|
+    config.vm.define nome do |m|
+      m.vm.hostname = nome
+      m.vm.network "private_network", ip: ip
+      m.vm.provider "virtualbox" do |vb|
+        vb.name   = "edu-#{nome}"
+        vb.memory = 1024
+        vb.cpus   = 1
+      end
+
+      # so o control recebe os arquivos do Ansible
+      if nome == "control"
+        m.vm.provision "file", source: "ansible", destination: "/home/vagrant/ansible"
+      end
+    end
+  end
+end
