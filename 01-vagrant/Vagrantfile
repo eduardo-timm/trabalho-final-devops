@@ -1,0 +1,31 @@
+# Vagrantfile - Atividade 01 (Eduardo Timm Mendes)
+Vagrant.configure("2") do |config|
+  # Box (imagem base) usada: Rocky Linux 9
+  config.vm.box = "generic/rocky9"
+
+  # Nome da maquina dentro do Linux
+  config.vm.hostname = "eduardo-vm"
+
+  # Rede privada com IP fixo (o Windows enxerga a VM por esse IP)
+  config.vm.network "private_network", ip: "192.168.56.50"
+
+  # Porta 80 da VM aparece como 8081 no Windows
+  config.vm.network "forwarded_port", guest: 80, host: 8081
+
+  # Configuracoes do provider VirtualBox
+  config.vm.provider "virtualbox" do |vb|
+    vb.name   = "eduardo-vm"
+    vb.memory = 1024
+    vb.cpus   = 1
+  end
+
+  # Provisionamento: instala o Apache e cria uma pagina simples
+  config.vm.provision "shell", inline: <<-SHELL
+    dnf install -y httpd
+    echo "<h1>VM do Eduardo criada com Vagrant</h1>" > /var/www/html/index.html
+    systemctl enable --now httpd
+    # libera o HTTP no firewall do Rocky
+    firewall-cmd --permanent --add-service=http
+    firewall-cmd --reload
+  SHELL
+end

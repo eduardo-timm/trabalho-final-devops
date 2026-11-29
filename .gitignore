@@ -1,0 +1,6 @@
+﻿.vagrant/
+_scripts/
+template/
+*.zip
+02-ansible/chaves/
+prints/
