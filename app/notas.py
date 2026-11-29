@@ -36,8 +36,8 @@ def situacao(media_final):
 
 
 def gerar_hash(texto):
-    # MD5 nao e seguro para senhas
-    return hashlib.md5(texto.encode()).hexdigest()
+    # trocado MD5 por SHA-256 depois do alerta do SonarQube
+    return hashlib.sha256(texto.encode()).hexdigest()
 
 
 def login(usuario, senha):

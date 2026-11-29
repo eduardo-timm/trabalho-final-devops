@@ -4,3 +4,4 @@ template/
 *.zip
 02-ansible/chaves/
 prints/
+03-sonar-jenkins/docker/.env
